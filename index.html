@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bet Assistant – Pronostici e statistiche calcio, partita per partita</title>
+<meta name="description" content="Bet Assistant: pronostici e statistiche gratuiti per Serie A, Serie B, Premier League, La Liga, Bundesliga, Ligue 1, coppe nazionali e coppe europee. Previsioni partita per partita, classifiche, forma delle squadre e statistiche dei giocatori. Aggiornato ogni ora nei giorni di partita.">
+<link rel="canonical" href="https://mircogitluperi.github.io/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0d2b1d">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:title" content="Bet Assistant – Pronostici e statistiche calcio">
+<meta property="og:description" content="Previsioni partita per partita, classifiche, forma e statistiche giocatori. Gratis, senza registrazione.">
+<meta property="og:url" content="https://mircogitluperi.github.io/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Bet Assistant",
+      "url": "https://betassistant.streamlit.app/",
+      "applicationCategory": "SportsApplication",
+      "operatingSystem": "Qualsiasi (si apre dal browser)",
+      "inLanguage": "it",
+      "description": "Pronostici e statistiche calcio: previsioni partita per partita, classifiche, forma delle squadre e statistiche dei giocatori.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Bet Assistant è gratis?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Sì, è gratis e non serve registrarsi: si apre dal browser, anche dal telefono." } },
+        { "@type": "Question", "name": "Quali campionati ci sono?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Serie A e Serie B, Premier League e Championship, La Liga e Segunda División, Bundesliga e 2. Bundesliga, Ligue 1 e Ligue 2, Eredivisie ed Eerste Divisie, Primeira Liga, Pro League belga, le coppe nazionali e Champions League, Europa League e Conference League." } },
+        { "@type": "Question", "name": "Ogni quanto si aggiornano i dati?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Ogni ora nei giorni in cui si gioca: i risultati arrivano al massimo un'ora dopo la fine della partita." } },
+        { "@type": "Question", "name": "Come vengono calcolati i pronostici?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Con un modello statistico basato sui risultati della stagione e sulla forma recente delle squadre. Nella sezione Storico previsioni si vede quanto il modello ci ha preso sulle partite già giocate." } }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+  :root {
+    --pitch: #0d2b1d;
+    --pitch-2: #12382a;
+    --line: rgba(255,255,255,0.14);
+    --chalk: #f4f1e8;
+    --muted: #b9c4bc;
+    --gold: #f2c14e;
+    --gold-ink: #2a1f00;
+    --card: #15402f;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--chalk);
+    background: var(--pitch);
+    line-height: 1.55;
+  }
+  a { color: var(--gold); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 22px; }
+
+  /* intestazione: il campo da calcio disegnato con il CSS */
+  header.hero {
+    position: relative;
+    overflow: hidden;
+    background:
+      repeating-linear-gradient(90deg, var(--pitch) 0 80px, var(--pitch-2) 80px 160px);
+    border-bottom: 1px solid var(--line);
+  }
+  header.hero::before {            /* linea di metà campo e cerchio */
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 78% 50%, transparent 0 129px, var(--line) 130px 132px, transparent 133px),
+      linear-gradient(90deg, transparent calc(78% - 1px), var(--line) calc(78% - 1px) calc(78% + 1px), transparent calc(78% + 1px));
+    pointer-events: none;
+  }
+  .hero-in { position: relative; padding-top: 72px; padding-bottom: 84px; }
+  .brand { font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 18px; }
+  h1 {
+    font-size: clamp(40px, 8vw, 76px);
+    line-height: 1.02;
+    margin: 0 0 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  h1 .s::before {                  /* la «s» di best, solo disegnata: Google legge «Bet Assistant» */
+    content: "s";
+    color: var(--gold);
+    font-style: italic;
+  }
+  .lead { font-size: clamp(18px, 2.4vw, 22px); color: var(--muted); max-width: 34em; margin: 0 0 32px; }
+  .cta {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--gold-ink);
+    font-weight: 700;
+    font-size: 18px;
+    text-decoration: none;
+    padding: 15px 30px;
+    border-radius: 999px;
+    box-shadow: 0 6px 0 #b8891f;
+    transition: transform .08s ease, box-shadow .08s ease;
+  }
+  .cta:hover { transform: translateY(2px); box-shadow: 0 4px 0 #b8891f; }
+  .cta:active { transform: translateY(6px); box-shadow: 0 0 0 #b8891f; }
+  .cta-note { display: block; margin-top: 16px; font-size: 14px; color: var(--muted); }
+
+  section { padding: 64px 0; border-bottom: 1px solid var(--line); }
+  h2 { font-size: clamp(26px, 3.6vw, 34px); margin: 0 0 28px; letter-spacing: -0.01em; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 22px;
+  }
+  .card .ico { font-size: 28px; line-height: 1; }
+  .card h3 { margin: 12px 0 8px; font-size: 19px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+
+  .leagues { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 28px; margin: 0; padding: 0; list-style: none; }
+  .leagues li { padding: 10px 0; border-bottom: 1px dashed var(--line); }
+  .leagues b { display: inline-block; min-width: 1.8em; }
+
+  .steps { counter-reset: n; display: grid; gap: 18px; max-width: 46em; }
+  .steps p { margin: 0; padding-left: 52px; position: relative; color: var(--muted); }
+  .steps p strong { color: var(--chalk); }
+  .steps p::before {
+    counter-increment: n; content: counter(n);
+    position: absolute; left: 0; top: -2px;
+    width: 36px; height: 36px; border-radius: 50%;
+    display: grid; place-items: center;
+    border: 2px solid var(--gold); color: var(--gold); font-weight: 700;
+  }
+
+  details { border-bottom: 1px solid var(--line); padding: 16px 0; max-width: 46em; }
+  summary { cursor: pointer; font-weight: 600; font-size: 17px; }
+  details p { color: var(--muted); margin: 10px 0 0; }
+
+  .end { text-align: center; padding: 72px 0; }
+  .end h2 { margin-bottom: 24px; }
+  footer { padding: 26px 0 40px; color: var(--muted); font-size: 14px; }
+
+  @media (max-width: 640px) {
+    .hero-in { padding-top: 52px; padding-bottom: 60px; }
+    header.hero::before { opacity: .5; }
+    section { padding: 48px 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-in">
+    <p class="brand">⚽ Pronostici e statistiche calcio</p>
+    <h1>Be<span class="s" aria-hidden="true"></span>t Assistant</h1>
+    <p class="lead">Bet Assistant analizza ogni partita di Serie A e dei principali campionati europei: previsioni, forma delle squadre, classifiche e statistiche dei giocatori, aggiornate ogni ora nei giorni di partita.</p>
+    <a class="cta" href="https://betassistant.streamlit.app/">Apri l'app</a>
+    <span class="cta-note">Gratis, senza registrazione. Funziona anche dal telefono.</span>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="wrap">
+      <h2>Cosa trovi</h2>
+      <div class="grid">
+        <div class="card">
+          <div class="ico">📅</div>
+          <h3>Previsioni partita per partita</h3>
+          <p>Per ogni partita della giornata: esito finale, gol totali, primo e secondo tempo, risultato esatto.</p>
+        </div>
+        <div class="card">
+          <div class="ico">🎯</div>
+          <h3>Storico previsioni</h3>
+          <p>Le previsioni delle partite già giocate messe a confronto con il risultato vero, per vedere quanto ci prende il modello.</p>
+        </div>
+        <div class="card">
+          <div class="ico">🏅</div>
+          <h3>Classifiche e forma</h3>
+          <p>Classifica della stagione e delle ultime 5 partite, andamento di punti e posizione, coppe e tabelloni.</p>
+        </div>
+        <div class="card">
+          <div class="ico">🏃🏻</div>
+          <h3>Statistiche giocatori</h3>
+          <p>Tiri e cartellini dei giocatori nelle ultime 5 partite, squadra per squadra.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Campionati e coppe</h2>
+      <ul class="leagues">
+        <li><b>🇮🇹</b> Serie A, Serie B, Coppa Italia</li>
+        <li><b>🏴󠁧󠁢󠁥󠁮󠁧󠁿</b> Premier League, Championship, FA Cup, Coppa di Lega</li>
+        <li><b>🇪🇸</b> La Liga, Segunda División, Copa del Rey</li>
+        <li><b>🇩🇪</b> Bundesliga, 2. Bundesliga, DFB-Pokal</li>
+        <li><b>🇫🇷</b> Ligue 1, Ligue 2, Coupe de France</li>
+        <li><b>🇳🇱</b> Eredivisie, Eerste Divisie, KNVB Beker</li>
+        <li><b>🇵🇹</b> Primeira Liga, Taça de Portugal</li>
+        <li><b>🇧🇪</b> Pro League</li>
+        <li><b>🇪🇺</b> Champions League, Europa League, Conference League</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Come funziona</h2>
+      <div class="steps">
+        <p><strong>I dati arrivano da soli.</strong> Risultati, calendario, tiri, corner e cartellini si aggiornano ogni ora nei giorni in cui si gioca.</p>
+        <p><strong>Il modello calcola le probabilità.</strong> Tiene conto della stagione di ogni squadra e della sua forma recente.</p>
+        <p><strong>Tu controlli quanto è affidabile.</strong> Ogni previsione resta nello storico: puoi vedere quante volte ci ha preso.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Domande frequenti</h2>
+      <details>
+        <summary>Bet Assistant è gratis?</summary>
+        <p>Sì, è gratis e non serve registrarsi: si apre dal browser, anche dal telefono.</p>
+      </details>
+      <details>
+        <summary>Ogni quanto si aggiornano i dati?</summary>
+        <p>Ogni ora nei giorni in cui si gioca: i risultati arrivano al massimo un'ora dopo la fine della partita.</p>
+      </details>
+      <details>
+        <summary>Come vengono calcolati i pronostici?</summary>
+        <p>Con un modello statistico basato sui risultati della stagione e sulla forma recente delle squadre. Nella sezione Storico previsioni si vede quanto il modello ci ha preso sulle partite già giocate.</p>
+      </details>
+      <details>
+        <summary>L'app ci mette un po' ad aprirsi, è normale?</summary>
+        <p>Sì, se nessuno l'ha aperta nelle ultime ore si era messa in pausa: la prima apertura può richiedere fino a un minuto, poi è veloce.</p>
+      </details>
+    </div>
+  </section>
+
+  <div class="wrap end">
+    <h2>Pronto per la prossima giornata?</h2>
+    <a class="cta" href="https://betassistant.streamlit.app/">Apri Bet Assistant</a>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">Bet Assistant · pronostici e statistiche calcio</div>
+</footer>
+
+</body>
+</html>
