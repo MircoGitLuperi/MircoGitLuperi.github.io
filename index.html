@@ -8,6 +8,15 @@
 <link rel="canonical" href="https://mircogitluperi.github.io/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0d2b1d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bet Assistant">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script>
+  // aperta dall'icona sulla schermata Home (soprattutto iPhone): si va dritti all'app
+  if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) location.replace("app.html");
+</script>
 <meta property="og:type" content="website">
 <meta property="og:locale" content="it_IT">
 <meta property="og:title" content="Bet Assistant – Pronostici e statistiche calcio">
@@ -142,6 +151,12 @@
     border: 2px solid var(--gold); color: var(--gold); font-weight: 700;
   }
 
+  .install { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .install .card p + p { margin-top: 8px; }
+  .install-btn { border: 0; cursor: pointer; font-family: inherit; margin-bottom: 26px; }
+  .install-btn[hidden] { display: none; }
+  .install-done { color: var(--gold); font-weight: 600; margin: 0 0 26px; }
+
   details { border-bottom: 1px solid var(--line); padding: 16px 0; max-width: 46em; }
   summary { cursor: pointer; font-weight: 600; font-size: 17px; }
   details p { color: var(--muted); margin: 10px 0 0; }
@@ -167,7 +182,7 @@
     <h1>Be<span class="s" aria-hidden="true"></span>t Assistant</h1>
     <p class="lead">Bet Assistant analizza ogni partita di Serie A e dei principali campionati europei: previsioni, forma delle squadre, classifiche e statistiche dei giocatori, aggiornate ogni ora nei giorni di partita.</p>
     <a class="cta" href="https://betassistant.streamlit.app/">Apri l'app</a>
-    <span class="cta-note">Gratis, senza registrazione. Funziona anche dal telefono.</span>
+    <span class="cta-note">Gratis, senza registrazione. Funziona anche dal telefono. <a href="#installa">📲 Installala sul telefono o sul PC</a></span>
   </div>
 </header>
 
@@ -228,6 +243,32 @@
     </div>
   </section>
 
+  <section id="installa">
+    <div class="wrap">
+      <h2>Installala sul telefono o sul PC</h2>
+      <button class="cta install-btn" id="install-btn" hidden>📲 Installa Bet Assistant</button>
+      <p class="install-done" id="install-done" hidden>✅ Fatto: trovi Bet Assistant tra le tue app.</p>
+      <div class="install">
+        <div class="card">
+          <div class="ico">🤖</div>
+          <h3>Android</h3>
+          <p>Apri questa pagina con Chrome, premi i tre puntini <b>⋮</b> in alto a destra e scegli <b>Installa app</b> (o <b>Aggiungi a schermata Home</b>).</p>
+        </div>
+        <div class="card">
+          <div class="ico">🍎</div>
+          <h3>iPhone e iPad</h3>
+          <p>Apri questa pagina con Safari, premi <b>Condividi</b> (il quadrato con la freccia in su) e scegli <b>Aggiungi alla schermata Home</b>.</p>
+        </div>
+        <div class="card">
+          <div class="ico">💻</div>
+          <h3>PC e Mac</h3>
+          <p>Con Chrome o Edge premi l'icona <b>Installa</b> a destra nella barra degli indirizzi (lo schermo con la freccia).</p>
+          <p>Bet Assistant si apre nella sua finestra e la trovi nel menu Start.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section>
     <div class="wrap">
       <h2>Domande frequenti</h2>
@@ -262,6 +303,29 @@
     <p class="avvertenze">Bet Assistant offre statistiche e pronostici solo a scopo informativo: sono stime basate sui dati, non garantite, e non sono un invito a scommettere. Non abbiamo legami con bookmaker. Il gioco è vietato ai minori di 18 anni e può causare dipendenza: gioca responsabilmente. Se hai bisogno di aiuto: Telefono Verde Nazionale <a href="tel:800558822">800 558 822</a> (gratuito e anonimo).</p>
   </div>
 </footer>
+
+<script>
+  // bottone «Installa»: compare solo dove il browser lo permette (Chrome e Edge, su Android e PC)
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+  let installPrompt = null;
+  const btn = document.getElementById("install-btn");
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    installPrompt = e;
+    btn.hidden = false;
+  });
+  btn.addEventListener("click", async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    btn.hidden = true;
+  });
+  window.addEventListener("appinstalled", () => {
+    btn.hidden = true;
+    document.getElementById("install-done").hidden = false;
+  });
+</script>
 
 </body>
 </html>
