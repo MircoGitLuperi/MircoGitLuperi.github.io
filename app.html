@@ -18,26 +18,30 @@
 <!-- L'icona installata apre questa pagina, che contiene l'app a tutto schermo (modalità embed di Streamlit, senza i suoi bottoni).
      Restando dentro il sito, il browser non mostra la barra dell'indirizzo. -->
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d2b1d; color: #b9c4bc;
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #f0f2f6; color: #b9c4bc;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
-  .wait { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; }
+  /* cornice nostra, uguale sui quattro lati (3 px, angoli arrotondati): quella di Streamlit (10 px per lato) e la sua
+     barra «Built with Streamlit» in fondo (36 px) restano fuori, perché il riquadro dell'app è più grande della cornice */
+  .cornice { position: fixed; inset: 0; border: 3px solid #f0f2f6; border-radius: 10px; overflow: hidden; background: #0d2b1d; }
+  .cornice iframe { position: absolute; top: -10px; left: -10px; width: calc(100% + 20px); height: calc(100% + 56px); border: 0; }
+  .wait { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; }
   .wait img { width: 96px; height: auto; }
   .wait a { color: #f2c14e; }
   .wait.hidden { display: none; }
-  /* la barra «Built with Streamlit» sta in fondo al riquadro: il riquadro è più alto dello schermo, così resta fuori vista */
-  iframe { position: fixed; top: 0; left: 0; width: 100%; height: calc(100% + 36px); border: 0; }
 </style>
 </head>
 <body>
-<div class="wait" id="wait">
-  <div>
-    <img src="icon-192.png" alt="">
-    <p>Apro Bet Assistant…<br><small>La prima apertura può richiedere fino a un minuto.<br>
-    Se non si apre: <a href="https://football-analyzer-betassistant-it.streamlit.app/" target="_blank" rel="noopener">aprila nel browser</a>.</small></p>
+<div class="cornice">
+  <div class="wait" id="wait">
+    <div>
+      <img src="icon-192.png" alt="">
+      <p>Apro Bet Assistant…<br><small>La prima apertura può richiedere fino a un minuto.<br>
+      Se non si apre: <a href="https://football-analyzer-betassistant-it.streamlit.app/" target="_blank" rel="noopener">aprila nel browser</a>.</small></p>
+    </div>
   </div>
+  <iframe src="https://football-analyzer-betassistant-it.streamlit.app/?embed=true&installata=1" title="Bet Assistant"
+          allow="clipboard-write; fullscreen" onload="document.getElementById('wait').classList.add('hidden')"></iframe>
 </div>
-<iframe src="https://football-analyzer-betassistant-it.streamlit.app/?embed=true&installata=1" title="Bet Assistant"
-        allow="clipboard-write; fullscreen" onload="document.getElementById('wait').classList.add('hidden')"></iframe>
 <script>
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
