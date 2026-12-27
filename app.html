@@ -18,11 +18,11 @@
 <!-- L'icona installata apre questa pagina, che contiene l'app a tutto schermo (modalità embed di Streamlit, senza i suoi bottoni).
      Restando dentro il sito, il browser non mostra la barra dell'indirizzo. -->
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #f0f2f6; color: #b9c4bc;
+  html, body { margin: 0; height: 100%; overflow: hidden; overflow: clip; background: #f0f2f6; color: #b9c4bc;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
   /* cornice nostra, uguale sui quattro lati (3 px, angoli arrotondati): quella di Streamlit (10 px per lato) e la sua
      barra «Built with Streamlit» in fondo (36 px) restano fuori, perché il riquadro dell'app è più grande della cornice */
-  .cornice { position: fixed; inset: 0; border: 3px solid #f0f2f6; border-radius: 10px; overflow: hidden; background: #0d2b1d; }
+  .cornice { position: fixed; inset: 0; border: 3px solid #f0f2f6; border-radius: 10px; overflow: hidden; overflow: clip; background: #0d2b1d; }
   .cornice iframe { position: absolute; top: -10px; left: -10px; width: calc(100% + 20px); height: calc(100% + 56px); border: 0; }
   .wait { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; }
   .wait img { width: 96px; height: auto; }
@@ -44,6 +44,15 @@
 </div>
 <script>
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+  // l'app, aprendo una partita, fa scorrere la vista fino alla scheda: la cornice non deve muoversi
+  // (altrimenti scende e torna a vedersi la barra «Built with Streamlit»)
+  const cornice = document.querySelector(".cornice");
+  const fermo = () => {
+    if (cornice.scrollTop || cornice.scrollLeft) { cornice.scrollTop = 0; cornice.scrollLeft = 0; }
+    if (window.scrollY || window.scrollX) window.scrollTo(0, 0);
+  };
+  cornice.addEventListener("scroll", fermo);
+  window.addEventListener("scroll", fermo);
 </script>
 </body>
 </html>
