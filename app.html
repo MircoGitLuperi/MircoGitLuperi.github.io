@@ -20,9 +20,9 @@
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; overflow: clip; background: #f0f2f6; color: #b9c4bc;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
-  /* cornice nostra, uguale sui quattro lati (3 px, angoli arrotondati): quella di Streamlit (10 px per lato) e la sua
-     barra «Built with Streamlit» in fondo (36 px) restano fuori, perché il riquadro dell'app è più grande della cornice */
-  .cornice { position: fixed; inset: 0; border: 3px solid #f0f2f6; border-radius: 10px; overflow: hidden; overflow: clip; background: #0d2b1d; }
+  /* riquadro a tutto schermo, senza bordo: la cornice di Streamlit (10 px per lato) e la sua barra «Built with Streamlit»
+     in fondo (36 px) restano fuori, perché l'app è più grande del riquadro */
+  .cornice { position: fixed; inset: 0; overflow: hidden; overflow: clip; background: #0d2b1d; }
   .cornice iframe { position: absolute; top: -10px; left: -10px; width: calc(100% + 20px); height: calc(100% + 56px); border: 0; }
   .wait { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; }
   .wait img { width: 96px; height: auto; }
